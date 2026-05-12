@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>春秋書院：孔門傳人覺醒測驗</title>
+    <style>
+        :root {
+            /* 設定楷書字體棧 */
+            --font-kaiti: "標楷體", "BiauKai", "KaiTi", "STKaiti", "DFKai-SB", serif;
+            --bamboo-brown: #5d4037;
+            --accent-red: #b71c1c;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-kaiti);
+            background-color: #2c1a0e;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #2c1a0e;
+        }
+
+        #game-container {
+            width: 95%;
+            max-width: 960px;
+            height: 700px;
+            background-image: url('uPvNbCHCmh.jpg');
+            background-size: cover;
+            background-position: center;
+            border: 10px solid var(--bamboo-brown);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden { display: none !important; }
+
+        /* 起始頁面：直向書寫 */
+        #start-page {
+            flex: 1;
+            display: flex;
+            flex-direction: row-reverse; /* 由右至左 */
+            padding: 40px;
+            justify-content: center;
+            align-items: center;
+            gap: 50px;
+        }
+
+        .intro-vertical {
+            writing-mode: vertical-rl;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 8px;
+            height: 80%;
+            border-right: 3px solid var(--bamboo-brown);
+        }
+
+        .intro-vertical h1 { font-size: 42px; margin: 0 0 20px 0; color: var(--accent-red); }
+        .intro-vertical p { font-size: 20px; line-height: 2; margin: 0; font-weight: bold; }
+
+        .start-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .q-confucius-img { width: 180px; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3)); }
+
+        input[type="text"] {
+            padding: 12px;
+            font-size: 20px;
+            font-family: var(--font-kaiti);
+            border: 2px solid var(--bamboo-brown);
+            border-radius: 4px;
+            width: 250px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* 答題區域 */
+        #quiz-page { flex: 1; padding: 30px; display: flex; flex-direction: column; }
+        
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 22px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.7);
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-bottom: 20px;
+        }
+
+        #timer-box {
+            font-size: 24px;
+            color: var(--accent-red);
+            text-align: center;
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.85);
+            width: fit-content;
+            margin: 0 auto 20px auto;
+            padding: 5px 20px;
+            border-radius: 15px;
+            border: 2px solid var(--accent-red);
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: rgba(255,255,255,0.85);
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 26px;
+            line-height: 1.4;
+            margin-bottom: 25px;
+            border: 1px dashed var(--bamboo-brown);
+            font-weight: bold;
+        }
+
+        .options-grid { display: grid; gap: 12px; }
+        .opt-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid var(--bamboo-brown);
+            padding: 12px 25px;
+            font-size: 20px;
+            font-family: var(--font-kaiti);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.2s;
+            text-align: left;
+            font-weight: bold;
+        }
+        .opt-btn:hover { background: #eee4d3; transform: scale(1.02); }
+
+        /* 回饋與彈窗 */
+        #feedback-area {
+            position: absolute; bottom: 30px; right: 30px;
+            display: flex; align-items: center; gap: 15px;
+            background: rgba(255,255,255,0.95);
+            padding: 10px 20px; border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 100;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; color: white;
+        }
+        .jade-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; margin-top: 40px; }
+        .jade-btn {
+            background: linear-gradient(135deg, #a8e063, #56ab2f);
+            color: #2c1a0e; padding: 25px 40px; font-size: 28px; font-family: var(--font-kaiti);
+            border: 4px solid white; border-radius: 50%; cursor: pointer; transition: 0.3s;
+            font-weight: bold;
+        }
+        .jade-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px #a8e063; }
+
+        /* 結果頁面 */
+        .result-content { text-align: center; padding: 40px; background: rgba(255,255,255,0.9); border-radius: 20px; color: var(--bamboo-brown); max-width: 80%; border: 5px solid var(--bamboo-brown); }
+        .char-portrait { width: 220px; height: 350px; object-fit: cover; border: 6px solid var(--bamboo-brown); margin: 15px 0; border-radius: 10px; }
+        .result-title { font-size: 32px; font-weight: bold; color: var(--accent-red); margin-bottom: 10px;}
+        .primary-btn {
+            background: var(--bamboo-brown); color: white; padding: 15px 40px;
+            border: none; border-radius: 30px; font-size: 24px; font-family: var(--font-kaiti); cursor: pointer;
+            font-weight: bold; margin-top: 20px;
+        }
+        .primary-btn:hover { background: #3e2723; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="start-page">
+        <div class="intro-vertical">
+            <h1>穿越時空大挑戰：你是孔門哪位傳人？</h1>
+            <p>
+                叮！歡迎登錄『春秋書院』系統！你想知道自己如果穿越到孔子門下，會是哪位大名鼎鼎的弟子嗎？<br>
+                遊戲開始前，請先報上名來！接下來，請接招！每當你累積答對 3 條問題，夫子就會為你開啟『修練大門』，讓你強化【處世】、【修身】、【武力】或【孝道】。經歷 42 重考驗後，你的最終身分就會覺醒！出發吧！
+            </p>
+        </div>
+        <div class="start-action">
+            <img src="images.png" class="q-confucius-img">
+            <input type="text" id="p-name" placeholder="輸入閣下姓名...">
+            <button class="primary-btn" onclick="beginGame()">拜師入學！</button>
+        </div>
+    </div>
+
+    <div id="quiz-page" class="hidden">
+        <div class="header-bar">
+            <span>👤 傳人：<span id="lbl-name"></span></span>
+            <span>📜 關卡：<span id="lbl-idx">1</span>/42</span>
+            <span>🎯 答對：<span id="lbl-score">0</span></span>
+        </div>
+        <div id="timer-box">⏳ 剩餘時間：<span id="timer-sec">7</span> 秒</div>
+        <div class="question-card" id="q-text"></div>
+        <div class="options-grid" id="opt-container"></div>
+        <div id="feedback-area" class="hidden">
+            <img src="images.png" style="width:60px;">
+            <span id="fb-text" style="font-size:24px; font-weight:bold;"></span>
+        </div>
+    </div>
+
+    <div id="upgrade-modal" class="modal-overlay hidden">
+        <h2 style="font-size:48px; color:#ffd700;">✨ 夫子激賞：請選擇培育方向 ✨</h2>
+        <div class="jade-grid">
+            <button class="jade-btn" onclick="addTrait('conduct')">處世</button>
+            <button class="jade-btn" onclick="addTrait('cultivation')">修身</button>
+            <button class="jade-btn" onclick="addTrait('martial')">武力</button>
+            <button class="jade-btn" onclick="addTrait('filial')">孝道</button>
+        </div>
+    </div>
+
+    <div id="result-page" class="modal-overlay hidden">
+        <div class="result-content" id="res-box"></div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // 第一關：文句默寫 (15題)
+        { q: "子曰：「君子食無求飽，居無求安，敏於事而慎於言，＿＿＿＿，可謂好學也已。」", a: ["A. 雖之夷狄不可棄也", "B. 就有道而正焉", "C. 必也臨事而懼也", "D. 好謀而成者也已"], c: 1 },
+        { q: "子曰：「賢哉，回也！一簞食，一瓢飲，在陋巷，＿＿＿＿，回也不改其樂。」", a: ["A. 人不知而不慍", "B. 人不堪其憂", "C. 人不改其志", "D. 人不棄其道"], c: 1 },
+        { q: "樊遲問仁。子曰：「居處恭，執事敬，＿＿＿＿，雖之夷狄，不可棄也。」", a: ["A. 與人忠", "B. 謀事敬", "C. 臨事懼", "D. 交友信"], c: 0 },
+        { q: "子絕四，毋意，毋必，＿＿＿＿，毋我。", a: ["A. 毋行", "B. 毋信", "C. 毋固", "D. 毋懼"], c: 2 },
+        { q: "子曰：「父母在，不遠遊，＿＿＿＿。」", a: ["A. 必也臨事而懼", "B. 遊必有方", "C. 必有父兄在", "D. 遊必擇其鄰"], c: 1 },
+        { q: "子曰：「知之者，不如好之者；＿＿＿＿，不如樂之者。」", a: ["A. 學之者", "B. 聞之者", "C. 求之者", "D. 好之者"], c: 3 },
+        { q: "公西華曰：「由也問『聞斯行諸』，子曰：『有父兄在』；求也問『聞斯行諸』，子曰：『聞斯行之』。＿＿＿＿，敢問。」", a: ["A. 赤也惑", "B. 回也惑", "C. 由也惑", "D. 求也惑"], c: 0 },
+        { q: "子曰：「求也退，故進之；＿＿＿＿，故退之。」", a: ["A. 赤也兼人", "B. 由也兼人", "C. 回也兼人", "D. 賜也兼人"], c: 1 },
+        { q: "子謂顏淵曰：「用之則行，＿＿＿＿，惟我與爾有是夫！」", a: ["A. 不用則退", "B. 舍之則藏", "C. 棄之則隱", "D. 隱之則居"], c: 1 },
+        { q: "子路曰：「子行三軍，則誰與？」子曰：「＿＿＿＿，死而無悔者，吾不與也。」", a: ["A. 暴虎馮河", "B. 臨事而懼", "C. 好謀而成", "D. 兼人退之"], c: 0 },
+        { q: "承上題，孔子接著說：「必也＿＿＿＿，好謀而成者也。」", a: ["A. 暴虎馮河", "B. 臨事而懼", "C. 慎於言行", "D. 執事以敬"], c: 1 },
+        { q: "「由也問『聞斯行諸』」中的「諸」字，應接在哪個字之後？", a: ["A. 聞", "B. 斯", "C. 行", "D. 問"], c: 2 },
+        { q: "「君子食無求飽，＿＿＿＿，敏於事而慎於言。」", a: ["A. 居處恭謹", "B. 居無求安", "C. 居必擇鄰", "D. 居敬行簡"], c: 1 },
+        { q: "「一簞食，一瓢飲，在陋巷」描述的是哪一位弟子的生活？", a: ["A. 子路", "B. 冉有", "C. 顏回", "D. 樊遲"], c: 2 },
+        { q: "樊遲問仁，孔子提出了哪三個處事態度？", a: ["A. 毋意必、毋固執、毋自我", "B. 居處恭、執事敬、與人忠", "C. 不遠遊、遊必方、慎於言", "D. 臨事懼、好謀成、敏於事"], c: 1 },
+
+        // 第二關：字句語譯 (15題)
+        { q: "「就有道而正焉」的「正」字，意思是：", a: ["A. 堅持正義而不輕易屈服", "B. 匡正自己行為上的缺點", "C. 證明自身清白與正當性", "D. 尋找人生中最正確道路"], c: 1 },
+        { q: "「人不堪其憂」的「堪」字，意思是：", a: ["A. 堪稱達到最完美的境界", "B. 能夠忍受那種生活愁苦", "C. 比較彼此之間處境優劣", "D. 擔當起治國安邦的重任"], c: 1 },
+        { q: "「雖之夷狄」的「之」字，意思是：", a: ["A. 到了或者是前往某地方", "B. 屬於個人必須守的準則", "C. 代名詞，用以指代事物", "D. 知道並且明白其中道理"], c: 0 },
+        { q: "「毋必」的「必」字，在句中的語義最接近：", a: ["A. 必須要徹底完成的任務", "B. 絕對肯定且武斷的態度", "C. 必定會發生的客觀結果", "D. 抱持著必勝的堅定決心"], c: 1 },
+        { q: "「遊必有方」的「方」字，意思是：", a: ["A. 解決困難與問題的方法", "B. 讓父母知道自己的去向", "C. 遵守社會的規矩與方圓", "D. 堅守內心那片方寸之地"], c: 1 },
+        { q: "「知之者，不如好之者」的「好」字，意思是：", a: ["A. 具備良好的品德與修養", "B. 保持對人友善親和態度", "C. 發自內心喜愛並愛好它", "D. 尋找容易達成的目標物"], c: 2 },
+        { q: "「不如樂之者」的「樂」字，意思是：", a: ["A. 懂得欣賞高雅古典音樂", "B. 隨時保持著快樂的心境", "C. 能夠樂觀面對生活困境", "D. 以學習這門學問為樂趣"], c: 3 },
+        { q: "「聞斯行諸」的「斯」字，作副詞用，意思是：", a: ["A. 培養出這種良好的態度", "B. 撕裂並拋棄舊有的觀念", "C. 聽到道理之後「就」去做", "D. 深入去思考其中的意義"], c: 2 },
+        { q: "「求也退」的「退」字，在文中指的是冉求的何種性格？", a: ["A. 懂得退讓不爭搶的美德", "B. 明白功成身退處世智慧", "C. 性格懦弱而遇事易退縮", "D. 遇到危險撤退保存實力"], c: 2 },
+        { q: "「由也兼人」的「兼人」一詞，語譯為：", a: ["A. 能夠兼顧他人內心感受", "B. 具備身兼數職強大能力", "C. 膽子大而且敢作又敢為", "D. 懷抱著兼愛天下的胸懷"], c: 2 },
+        { q: "「舍之則藏」的「舍」字，意思是：", a: ["A. 居住的房屋或簡陋宿舍", "B. 被捨棄時則將主張藏起", "C. 施捨多餘財物給予窮人", "D. 遇到衝突選擇退避三舍"], c: 1 },
+        { q: "「暴虎馮河」中，「馮」字的意思是：", a: ["A. 騎著駿馬在戰場上馳騁", "B. 施展輕功飛躍寬闊河流", "C. 徒手且隻身涉水渡過河", "D. 攀爬陡峭且險峻的山壁"], c: 2 },
+        { q: "「必也臨事而懼」的「懼」字，在文中蘊含的態度是：", a: ["A. 遇到困難膽小怕事性格", "B. 帶著恐懼謹慎對待事情", "C. 面對突發狀況驚慌失措", "D. 刻意展現威嚇他人氣勢"], c: 1 },
+        { q: "「好謀而成者也」的「成」字，結合語境是指：", a: ["A. 最終能獲得絕對的成功", "B. 願意成全別人的好美意", "C. 善於謀劃而且能做決定", "D. 順利成為有道德的君子"], c: 2 },
+        { q: "「不可棄也」的「棄」字，孔子指的是不可背棄什麼？", a: ["A. 絕對不背棄朋友的承諾", "B. 絕對不違背國家的法令", "C. 絕對不辜負父母的期望", "D. 絕對不背棄仁德的準則"], c: 3 },
+
+        // 第三關：應用題 (12題)
+        { q: "根據引文，顏回之所以能讓孔子讚歎，主要是因為他具備了哪一種修養？", a: ["A. 能夠迅速適應並擺脫貧困的環境", "B. 生活貧乏卻不影響他內心的快樂", "C. 懂得如何羨慕並虛心向他人學習", "D. 能夠忍受外在患難並轉化為財富"], c: 1 },
+        { q: "引文認為「學道君子」最應該把學習的著力點放在哪裡？", a: ["A. 改變外在貧賤環境，追求生活安定", "B. 學習如何獲取資源，改善物質享受", "C. 培養知足謙讓品德，做到恭敬慎言", "D. 懂得在患難困境中，尋求他人幫助"], c: 2 },
+        { q: "某公司主管在會議上聽完下屬的簡報後，覺得下屬的方案更好，於是立刻捨棄原案採用下屬的意見。這最符合哪一種修養？", a: ["A. 毋意：不主觀臆斷，能接納更佳方案", "B. 毋必：不苛求完美，接受非必然結果", "C. 毋固：打破舊有思維，不拘泥於常規", "D. 毋我：忘卻個人利益，全然為團隊著想"], c: 0 },
+        { q: "創業者在投資前抱持著「盡人事，聽天命」的心態，明白市場充滿變數，不強求一定會獲得預期的暴利。這展現了哪一種人生哲學？", a: ["A. 毋意：不主觀臆斷，能接納更佳方案", "B. 毋必：不苛求完美，接受非必然結果", "C. 毋固：打破舊有思維，不拘泥於常規", "D. 毋我：忘卻個人利益，全然為團隊著想"], c: 1 },
+        { q: "一位從事傳統工藝的老師傅，願意放下過去數十年的舊有習慣，學習使用最新的科技來輔助設計，避免讓自己落後於時代。這體現了哪一種態度？", a: ["A. 毋意：不主觀臆斷，能接納更佳方案", "B. 毋必：不苛求完美，接受非必然結果", "C. 毋固：打破舊有思維，不拘泥於常規", "D. 毋我：忘卻個人利益，全然為團隊著想"], c: 2 },
+        { q: "救難人員在災害現場，心中只專注於「如何安全救出受困者」這件事的來龍去脈，完全沒有考慮到自己是否會因此成為英雄。這符合下列何者？", a: ["A. 毋意：不主觀臆斷，能接納更佳方案", "B. 毋必：不苛求完美，接受非必然結果", "C. 毋固：打破舊有思維，不拘泥於常規", "D. 毋我：忘卻個人利益，全然為團隊著想"], c: 3 },
+        { q: "孔子告訴子路「有父兄在，如之何其聞斯行之」，其背後的教育目的是什麼？", a: ["A. 鼓勵他見義勇為，發揮果決的行動力", "B. 提醒他長幼有序，凡事須得長輩同意", "C. 壓制他剛強魯莽，避免行事勇猛過頭", "D. 教導他審時度勢，遇到危險適時退縮"], c: 2 },
+        { q: "冉求得到的答案是「聞斯行之」，這是因為孔子觀察到冉求具有哪種性格特質？", a: ["A. 觀察到他膽子極大，需要引導其正確方向", "B. 觀察到他生性懦弱，需要鼓勵他邁步向前", "C. 觀察到他性格魯莽，需要教導他三思而行", "D. 觀察到他善於謀劃，需要給予他實踐機會"], c: 1 },
+        { q: "孔子對待同一個問題「聞斯行諸」，卻給出完全相反的答案。這種教育理念用下列哪一個成語形容最為貼切？", a: ["A. 有教無類，一視同仁", "B. 因材施教，視其心性", "C. 循循善誘，引領其道", "D. 舉一反三，悟其真理"], c: 1 },
+        { q: "根據引文，子路對於「勇者」的理解存在什麼盲點？", a: ["A. 認為勇者必須懂得退讓，以保全自身實力", "B. 認為只有運用智謀取勝，才是真正的勇者", "C. 認為拳頭才是硬道理，凡事傾向魯莽行事", "D. 認為勇者必須具備仁愛，才能夠服眾領軍"], c: 2 },
+        { q: "孔子用「打不過老虎卻赤手上陣，不識水性卻涉水過河」來比喻哪一種人？", a: ["A. 臨事而懼，過度謹慎而錯失大好良機的人", "B. 審時度勢，懂得在危險環境中求生存的人", "C. 有勇無謀，憑藉血氣之勇而白白送命的人", "D. 退縮懦弱，遇到一點困難就輕言放棄的人"], c: 2 },
+        { q: "針對上述有勇無謀的行為，孔子最後說了「吾不與也」，這句話表達了孔子的什麼立場？", a: ["A. 堅決不與不懂智謀、有勇無謀之人合作", "B. 絕對不願意給予子路任何關於軍事指導", "C. 完全不贊同顏回安貧樂道、退縮的態度", "D. 徹底放棄帶領軍隊、建立軍事功績機會"], c: 0 }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let pName = "";
+    let traitPoints = { conduct: 0, cultivation: 0, martial: 0, filial: 0 };
+    let timeLeft = 7;
+    let timer;
+
+    function beginGame() {
+        pName = document.getElementById('p-name').value.trim() || "無名傳人";
+        document.getElementById('lbl-name').innerText = pName;
+        document.getElementById('start-page').classList.add('hidden');
+        document.getElementById('quiz-page').classList.remove('hidden');
+        renderQ();
+    }
+
+    function renderQ() {
+        if (currentIdx >= questions.length) { showRes(); return; }
+        
+        document.getElementById('lbl-idx').innerText = currentIdx + 1;
+        document.getElementById('lbl-score').innerText = score;
+        document.getElementById('feedback-area').classList.add('hidden');
+        
+        const q = questions[currentIdx];
+        document.getElementById('q-text').innerText = q.q;
+        const optContainer = document.getElementById('opt-container');
+        optContainer.innerHTML = '';
+        
+        q.a.forEach((ans, i) => {
+            const b = document.createElement('button');
+            b.className = 'opt-btn';
+            b.innerText = ans;
+            b.onclick = () => judge(i);
+            optContainer.appendChild(b);
+        });
+
+        startClock();
+    }
+
+    function startClock() {
+        timeLeft = 7;
+        document.getElementById('timer-sec').innerText = timeLeft;
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer-sec').innerText = timeLeft;
+            if (timeLeft <= 0) { clearInterval(timer); judge(-1); }
+        }, 1000);
+    }
+
+    function judge(idx) {
+        clearInterval(timer);
+        const correct = (idx === questions[currentIdx].c);
+        const fb = document.getElementById('feedback-area');
+        const txt = document.getElementById('fb-text');
+        fb.classList.remove('hidden');
+
+        if (correct) {
+            score++;
+            txt.innerText = "孺子可教也！";
+            txt.style.color = "#2e7d32";
+        } else {
+            txt.innerText = "溫故而知新啊～";
+            txt.style.color = "#b71c1c";
+        }
+
+        setTimeout(() => {
+            if (correct && score % 3 === 0) {
+                document.getElementById('upgrade-modal').classList.remove('hidden');
+            } else {
+                currentIdx++;
+                renderQ();
+            }
+        }, 1200);
+    }
+
+    function addTrait(t) {
+        traitPoints[t]++;
+        document.getElementById('upgrade-modal').classList.add('hidden');
+        currentIdx++;
+        renderQ();
+    }
+
+    function showRes() {
+        document.getElementById('quiz-page').classList.add('hidden');
+        const resPage = document.getElementById('result-page');
+        const box = document.getElementById('res-box');
+        resPage.classList.remove('hidden');
+
+        if (score < 19) {
+            box.innerHTML = `<h1 class="result-title">培育不足，請再嘗試！</h1><button class="primary-btn" onclick="location.reload()">重新挑戰</button>`;
+        } else {
+            let max = Math.max(...Object.values(traitPoints));
+            let winners = Object.keys(traitPoints).filter(k => traitPoints[k] === max);
+            
+            const chars = {
+                conduct: { n: "顏回", t: "安貧樂道的仁者", i: "3bb98e5f-579c-4bda-8d0d-9574b628a38a.jpg" },
+                cultivation: { n: "子貢", t: "明理通達的辯才", i: "49e040fc-405d-440c-9a4c-ccdf183d36ba.jpg" },
+                martial: { n: "子路", t: "勇往直前的猛將", i: "26bbe902-4025-4e76-a64e-ad561e8b2ec6.jpg" },
+                filial: { n: "閔子騫", t: "德行高尚的孝子", i: "84e36879-019b-42a6-add5-a500c8147f61.jpg" }
+            };
+
+            let html = `<h1 class="result-title" style="color:#5d4037;">測驗結算：${pName}</h1>`;
+            if (winners.length > 1) {
+                html += `<h2 class="result-title">奇才！同時兼具 ${winners.map(w => chars[w].n).join(' 與 ')} 的特質！</h2><div style="display:flex; justify-content:center; gap:20px; margin-top:20px;">`;
+                winners.forEach(w => {
+                    html += `<div><img src="${chars[w].i}" class="char-portrait"><p style="font-weight:bold; font-size:24px;">${chars[w].t}</p></div>`;
+                });
+                html += `</div>`;
+            } else {
+                const w = chars[winners[0]];
+                html += `<h2 class="result-title">你的前世身分是：${w.n}</h2><p style="font-weight:bold; font-size:24px;">【${w.t}】</p><img src="${w.i}" class="char-portrait">`;
+            }
+            html += `<br><button class="primary-btn" onclick="location.reload()">再玩一次</button>`;
+            box.innerHTML = html;
+        }
+    }
+</script>
+</body>
+</html>
